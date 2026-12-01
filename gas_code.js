@@ -11,7 +11,9 @@ var RESULTS = {
   'ID': '1lXLSRO-jCs_XT5JDpMsI0S5fH1cbQDBFPlbjSl3g3jQ',         // FTW Results ID
   'IT': '17WdR86qsLaO0V5SrzmL7Fpf9Avjv7lY37WLZ7YDQobg',         // FTW Results IT
   'NL': '1Ch9n5OSL_JPFGII1jPLYKcClM6stLZxuUJhBlFC2lg0',         // FTW Results NL
-  'PL': '1TV3r3m8pe9EqLH4a1Y2Irmk1X2TW3_zzGV09B0hQx10'          // FTW Results PL
+  'PL': '1TV3r3m8pe9EqLH4a1Y2Irmk1X2TW3_zzGV09B0hQx10',         // FTW Results PL
+  'NO': '1oRBM6-Z898H_QKk_vlmrxV1cW5cyvsyTOm64zpLi67g',         // Word Tiles Results NO
+  'SE': '1rXFpJEnuWTSmbnXBnMwvEFcBQlKDnPUd-YbRCODO9kU'          // Word Tiles Results SE
 };
 
 // ─── GET router ───────────────────────────────────────────────────
