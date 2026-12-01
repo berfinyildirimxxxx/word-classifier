@@ -217,6 +217,129 @@ console.log('Word Classifier CODE_VERSION =', CODE_VERSION);
      "NO" ve "SE" (İsveççe sekmesi SV değil, SE). task=NO_xxx ve
      task=SE_xxx olunca sidebar ilgili type açıklamalarını gösterir.
      Sonuçlar: NO_Tasks + NO_Results, SE_Tasks + SE_Results.
+
+  v14 DEĞİŞİKLİK LOGU:
+
+  1) PL (Polski) desteği eklendi: DESCRIPTIONS.PL, langNames.PL,
+     RESULTS.PL (Word Tiles Results PL). task=PL_xxx olunca sidebar
+     Lehçe type açıklamalarını gösterir. Sözlük: FTW Dictionaries
+     "PL" sekmesi; sonuçlar: PL_Tasks + PL_Results.
+
+  v13 DEĞİŞİKLİK LOGU:
+
+  1) NL (Nederlands) desteği eklendi: DESCRIPTIONS.NL, langNames.NL,
+     RESULTS.NL (Word Tiles Results NL). task=NL_xxx olunca sidebar
+     Hollandaca type açıklamalarını gösterir. Sözlük: FTW Dictionaries
+     "NL" sekmesi; sonuçlar: NL_Tasks + NL_Results.
+
+  v11 DEĞİŞİKLİK LOGU:
+
+  1) İstek süresi 60sn → 120sn. Asıl düzeltme gas_code.js'de: sonuç
+     sayfasının tamamı artık scripte çekilmiyor (DE ~45 bin satır, 60sn'yi
+     aşıyordu). Apps Script'e yapıştırıp aynı deployment'ı yeni versiyonla
+     güncellemek gerekiyor. İlk çalıştırmada UrlFetch izni istenebilir.
+
+  v10 DEĞİŞİKLİK LOGU:
+
+  1) DE (Almanca) desteği eklendi: DESCRIPTIONS.DE, langNames.DE,
+     RESULTS.DE (FTW Results DE). task=DE_xxx olunca sidebar Almanca
+     type açıklamalarını gösterir. Sözlük: FTW Dictionaries "DE" sekmesi;
+     sonuçlar: DE_Tasks + DE_Results.
+
+  v9 DEĞİŞİKLİK LOGU:
+
+  1) FR (Fransızca) desteği eklendi: DESCRIPTIONS.FR, langNames.FR.
+     Backend'de RESULTS.FR için spreadsheet ID gas_code.js'e yazılmalı
+     (FTW Results FR). HTML tarafında task=FR_xxx olunca sidebar
+     Fransızca type açıklamalarını gösterir.
+
+  v8 DEĞİŞİKLİK LOGU:
+
+  1) ES (İspanyolca) desteği geri eklendi (RESULTS.ES, langNames.ES,
+     DESCRIPTIONS.ES) — v7'de yanlışlıkla kaldırılmıştı.
+
+  2) HIZLI ÇİFT TIKLAMADA SAYFA ATLAMA DÜZELTİLDİ:
+     goNext()/goBack() senkron olarak currentPage'i artırıp/azaltıyordu ve
+     saveProgress()'in isSavingInProgress guard'ı bunu engellemiyordu (o
+     guard sadece network isteğini tekilleştiriyor, sayfa geçişini değil).
+     Hızlı çift tıklama veya çift Enter, arada bir sayfayı (10 kelime) hiç
+     göstermeden atlayabiliyordu. 400ms'lik bir debounce eklendi.
+
+  3) BACKEND: SpreadsheetApp.flush() eklendi (gas_code.js, submitWord/
+     submitBatch) — flush olmadan lock.releaseLock() çağrıldığında bir
+     sonraki execution bu execution'ın yazdıklarını stale (eski) görebiliyordu.
+     İki worker aynı task'ta aynı anda kayıt gönderirse bu, ikincinin
+     "lastRow"u eski okuyup birincinin satırlarının üzerine yazmasına (veri
+     kaybı) yol açabilirdi.
+
+  4) BACKEND: AYNI KELİMENİN TASK İÇİNDE TEKRAR ETMESİ DÜZELTİLDİ:
+     Eşleştirme sadece 'kelime' metnine bakıyordu; bir task içinde aynı
+     kelime iki kez geçiyorsa, birini işaretlemek diğerini de otomatik aynı
+     tipe çeviriyor ve ikisi aynı satıra yazılıyordu. Artık birincil anahtar
+     dictionary'deki satır no ('row') — her occurrence artık ayrı satıra
+     kaydediliyor. Results sheet'lerine yeni bir 'row' kolonu eklendi (mevcut
+     veriye dokunulmadan); 'row' bilgisi olmayan eski kayıtlar geriye dönük
+     uyumluluk için kelimeyle eşleştirilip ilk fırsatta 'row' bilgisiyle
+     tamamlanıyor (self-heal).
+
+     NOT: (3) ve (4) gas_code.js'de, yani Apps Script tarafında. Bu ikisinin
+     etkili olması için Apps Script projesine kod yapıştırılıp yeniden deploy
+     edilmesi gerekiyor.
+
+  v7 DEĞİŞİKLİK LOGU:
+
+  1) KRİTİK DÜZELTME — API_URL güncellendi:
+     Deployment yeniden oluşturulmuş (Manage Deployments > Edit yerine
+     yanlışlıkla yeni bir deployment yaratılmış), bu da deployment ID'sinin
+     ve dolayısıyla /exec URL'sinin değişmesine yol açmıştı. Eski URL hâlâ
+     v3 (submitBatch'siz) koda gidiyordu, bu yüzden her submitBatch isteği
+     "{"error":"Unknown action: submitBatch"}" ile geri dönüyor, frontend
+     bunu retry döngüsüne sokuyor ve HİÇBİR kelime kaydedilmiyordu — worker
+     kapatıp geri girdiğinde bu yüzden baştan başlıyordu.
+     Yeni deployment ID ile URL güncellendi:
+     https://script.google.com/macros/s/AKfycbz8-vhQr85mR5_W2U8h3me7nvYgcaR1qq4fiQumyTnRg9Y-u-d--saWnHygb7RudV_Cdw/exec
+
+  ÖNEMLİ: Bundan sonra kodda değişiklik yaparsanız YENİ bir deployment
+  OLUŞTURMAYIN. Apps Script'te Deploy > Manage Deployments > (mevcut
+  deployment'ın yanındaki kalem ikonu) > Version: New Version > Deploy
+  yapın. Bu, aynı deployment ID'yi (ve dolayısıyla aynı /exec URL'sini)
+  koruyarak sadece kodu günceller. Yeni deployment oluşturmak yeni bir URL
+  üretir ve bu dosyadaki API_URL ile senkron kalmaz.
+
+  v6 DEĞİŞİKLİK LOGU (concurrency / veri bütünlüğü düzeltmeleri):
+
+  1) DUPLICATE KAYIT KÖK NEDENİ DÜZELTİLDİ:
+     Eskiden setInterval(saveCurrentPage, 120000) ile goNext()/goBack()'in
+     tetiklediği save çağrıları HİÇBİR koruma olmadan aynı anda çalışabiliyordu.
+     İkisi de savedSelections henüz güncellenmemiş aynı kelimeyi görüp bağımsız
+     birer istek gönderiyor, bu da results sheet'inde aynı worker+task+kelime
+     için iki satır oluşmasına yol açıyordu (RU_Results CSV analizinde 41 örnek
+     bulundu). Şimdi tek bir global isSavingInProgress bayrağı var: bir save
+     devam ederken yeni bir save başlatılmıyor, bunun yerine "saveAgainNeeded"
+     işaretleniyor ve mevcut save bitince otomatik tekrar tetikleniyor. Böylece
+     hem çakışma hem de veri kaybı riski ortadan kalkıyor (sonradan gelen
+     değişiklikler kaybolmuyor, sadece kuyruğa alınıyor).
+
+  2) TEK TEK GET SUBMIT YERİNE submitBatch KULLANILIYOR:
+     Backend'de zaten var olan (kilitli, atomik) submitBatch endpoint'i
+     kullanılmaya başlandı. Bir sayfadaki tüm değişen kelimeler TEK bir
+     istekte gönderiliyor. Bu hem daha hızlı hem de çakışma penceresini
+     (kaç ayrı GAS execution'ın aynı anda kilit için beklediği süre) büyük
+     ölçüde azaltıyor.
+
+  3) SESSİZ HATA YUTMA DÜZELTİLDİ:
+     Sunucu {error: ...} dönerse (ör. kilit zaman aşımı) artık "kaydedildi"
+     sanılmıyor; otomatik olarak tekrar deneniyor.
+
+  4) beforeunload / pagehide İÇİN keepalive fetch:
+     Sekme kapanırken gönderilen son kayıt artık fetch(..., {keepalive:true})
+     ile yapılıyor, böylece tarayıcı isteği sayfa kapansa bile tamamlamaya
+     çalışıyor (öncesinde bu hiç yoktu, normal fetch sayfa kapanınca iptal
+     olabiliyordu).
+
+  5) Otomatik kayıt aralığı 120sn'den 30sn'ye düşürüldü — artık çakışma
+     koruması olduğu için daha sık kayıt almak güvenli ve veri kaybı
+     penceresini küçültüyor.
 */
 
 var DESCRIPTIONS = {
@@ -423,7 +546,7 @@ var DESCRIPTIONS = {
           'Quantidade total alvo: 2000 a 3000 palavras Tipo 4 no projeto — nem menos, nem mais',
           'Prioridade por comprimento: dá prioridade especial a palavras com 4 a 8 letras, o intervalo de maior valor para o projeto',
           'O critério mantém-se exigente: Tipo 4 não se atribui por a palavra ser apenas comum ou segura, mas por ser genuinamente uma das palavras mais básicas do idioma — não classifiques como Tipo 4 qualquer palavra familiar'
-        ], kisacasi: 'Tipo 4 = condições do Tipo 3 + estar entre as palavras mais básicas e reconhecíveis do idioma. Presta atenção às palavras de 4 a 8 letras genuinamente conhecidas por todos, para atingir o objetivo de 2000-3000 (aproximadamente 15%), sem baixar o critério de exigência.' }
+        ],         kisacasi: 'Tipo 4 = condições do Tipo 3 + estar entre as palavras mais básicas e reconhecíveis do idioma. Presta atenção às palavras de 4 a 8 letras genuinamente conhecidas por todos, para atingir o objetivo de 2000-3000 (aproximadamente 15%), sem baixar o critério de exigência.' }
     ]
   },
   FR: {
@@ -577,4 +700,637 @@ var DESCRIPTIONS = {
           'Varianti di grafia non standard poco diffuse. Le varianti diffuse sono Tipo 2.',
           'Parole il cui significato non si riesce a stabilire: se non conosci il significato della parola, segnala Tipo 1.',
           'Esempi: stronzo — anche se usato spessissimo, resta un insulto volgare (la percezione che sia "leggero" non cambia il tipo); cocaina — stupefacente; inglese — nazionalità e lingua non italiana, automaticamente Tipo 1; mario — nome proprio di persona.'
-        ], kis
+        ], kisacasi: 'Nomi propri, parolacce, contenuti sessuali o di violenza grave, droghe, identità non italiane, parole straniere non entrate nell\'italiano, esclamazioni pure, varianti non standard poco diffuse, parole troppo corte o di significato sconosciuto: non compaiono mai nel gioco.' },
+      { title: 'Tipo 2 — Valida, ma limitata/specialistica/sensibile', bullets: [
+          'La parola è reale e corretta, ma una persona media non la incontra liberamente nella vita quotidiana.',
+          'Termini tecnici o specialistici: medicina, diritto, scienza, tecnica (es. biopsia, giurisprudenza, amaurosi).',
+          'Parole rare, arcaiche, letterarie o troppo formali.',
+          'Parole regionali o dialettali, non diffuse nell\'italiano standard nazionale.',
+          'Registro colloquiale e gergo, anche se molto diffuso (es. figo, figata).',
+          'Varianti di grafia non standard ma diffuse (es. obbiettivo → obiettivo). Le varianti poco diffuse sono Tipo 1. La forma standard si valuta normalmente.',
+          'Forme flesse regolari, in cui la desinenza si aggiunge alla radice senza cambiarla: plurali (libri, case), femminili e plurali degli aggettivi (rossa, belli), forme verbali regolari di qualsiasi tempo (parla, avete, andato, andava), forme in -isc- (finisco) e forme con pronome attaccato (dirlo, comprarli). Le forme in cui la radice cambia (vado, sono, hanno, fatto, uomini) NON sono incluse: si valutano in base a quanto sono conosciute (vedi Tipo 3/4).',
+          'Derivati produttivi: diminutivi non lessicalizzati (casetta), superlativi in -issimo (bellissimo), avverbi in -mente dal significato trasparente (velocemente). Le parole diventate autonome (panino, telefonino, finalmente) NON sono incluse.',
+          'Bevande alcoliche (es. vino, birra, grappa).',
+          'Parole con un secondo significato volgare noto a tutti, anche se il significato principale è neutro e prevalente (es. pisello, uccello, finocchio, palle).',
+          'Animali usati comunemente come insulto o nelle bestemmie (es. porco, maiale, vacca, cagna).',
+          'Insulti leggeri (es. stupido, idiota) ed etichette di reato (es. ladro, furto).',
+          'Morte, guerra, armi e sangue (es. morte, morto, guerra, arma, sangue).',
+          'Nomi di malattie e disturbi di salute (es. artrite, influenza, diabete). Parole generiche come malato o dolore NON sono incluse.',
+          'Cose disgustose (es. vomito, pidocchio, puzza).',
+          'Tutti i termini religiosi, compresi i nomi sacri (es. dio, madonna, chiesa, prete, messa, preghiera).',
+          'Luoghi italiani e parole d\'identità legate all\'Italia (es. roma, toscana, italiano, napoletano).',
+          'Esempi: giurisprudenza — termine giuridico; figo — registro colloquiale; libri — plurale regolare di "libro"; parlava — forma verbale regolare di "parlare"; vino — bevanda alcolica; uccello — significato principale neutro, ma con un secondo significato volgare noto a tutti; chiesa — termine religioso.'
+        ], kisacasi: 'La parola è reale e comprensibile, ma troppo tecnica, rara, regionale, colloquiale, grammaticale o sensibile per un uso libero quotidiano.' },
+      { title: 'Tipo 3 — Comune, ma non vocabolario di base (obiettivo: circa 30%, non una regola rigida)', bullets: [
+          'La parola è corretta, conosciuta e capita nella vita quotidiana, ma non è tra le parole più basilari che tutti riconoscono senza pensarci.',
+          'Test: riconosci la parola subito come "casa", oppure ti serve un attimo per pensare "ah sì, questa parola esiste"? Se è la seconda: Tipo 3.',
+          'Spesso più specifica, astratta o legata a un contesto (lavoro, istituzioni, ambiti particolari), ma non un termine tecnico puro (Tipo 2).',
+          'Derivati diventati parole autonome e ben conosciute (es. spiegazione, valutazione, finalmente).',
+          'Formale, ma conosciuta ampiamente senza una formazione specifica.',
+          'Forme in cui la radice cambia e che sono comuni (es. vado, hanno, fatto, uomini): Tipo 3 o 4 in base a quanto sono conosciute.',
+          'Nomi dei mesi e dei giorni: Tipo 3 o 4 in base a quanto sono conosciuti (es. febbraio, lunedi).',
+          'Parole straniere ormai entrate nell\'italiano e saluti come ciao: si valutano come le altre parole, Tipo 3 o 4 in base a quanto sono conosciuti (es. computer, sport, film, ciao).',
+          'Essere nel dizionario o essere insegnata a scuola NON basta.',
+          'Circa il 30% di un batch, come tendenza approssimativa, non come regola rigida.',
+          'Esempi: riunione — comune, ma non concreta come le parole di Tipo 4; spiegare — verbo quotidiano; biblioteca — tutti la conoscono, ma non è un oggetto che si usa ogni giorno; veloce — aggettivo comune, ma meno "immediato" dei nomi concreti di Tipo 4.'
+        ], kisacasi: 'Comune e conosciuta dal parlante medio in Italia (circa il 30% del batch): familiare, ma non vocabolario di base (Tipo 4).' },
+      { title: 'Tipo 4 — Vocabolario di base, il più facile da riconoscere (obiettivo: circa 20%, non una regola rigida)', bullets: [
+          'Parole conosciute davvero da tutti, indipendentemente da età, istruzione o regione.',
+          'Di solito oggetti concreti di tutti i giorni, esseri viventi di base, attività e concetti quotidiani: le prime parole che imparano i bambini.',
+          'Anche derivati e forme con la radice cambiata possono essere Tipo 4, se sono altrettanto basilari (es. panino, sono).',
+          'Sono le parole meno discutibili del dizionario.',
+          'Circa un quinto di un batch dovrebbe essere Tipo 4. Non serve una precisione perfetta, ma tieni d\'occhio questa proporzione.',
+          'Le parole chiaramente adatte vanno messe in questo tipo senza esitare.',
+          'Esempi: casa, acqua, sole, mangiare, mamma, papa (papà), gatto, albero, sedia, telefono, cane, mela, matrimonio, grande, piccolo.'
+        ], kisacasi: 'Vocabolario di base davvero riconosciuto subito da tutti (circa il 20% del batch). Le parole chiaramente adatte vanno in questo tipo senza esitare.' }
+    ]
+  },
+  NL: {
+    label: 'Woordtypen',
+    note: 'Accenten en trema\'s zijn weggelaten: een = ook één, reunie = reünie, cafe = café. De letter ĳ telt als één letter (ĳs = 2 letters, tĳd = 3 letters). Ontbrekende accenten zijn nooit een reden om het type te veranderen.',
+    types: [
+      { title: 'Type 1 — Volledig uitgesloten van het spel', bullets: [
+          'Eigennamen: personen, merken, bedrijven en plaatsen buiten Nederland en België (bijv. Abram, Parĳs). Nederlandse en Belgische plaatsnamen vallen hier NIET onder (zie Type 2).',
+          'Scheldwoorden, vulgaire woorden, beledigingen of expliciet seksuele inhoud (bijv. kut, lul, flikker, eikel, neuken).',
+          'Ziektes die vooral als vloek worden gebruikt (bijv. tyfus, tering, kolere) en scheldwoorden met een ziekte erin (bijv. kankerlĳer). Kanker, pokken en pest vallen hier NIET onder (zie Type 2).',
+          'Alle religieuze vloeken, ook de milde (bijv. godverdomme, verdomme, verdorie).',
+          'Doden, moord, zelfmoord, lĳken en marteling (bijv. moord, doden, lĳk, marteling). Dood, oorlog, wapen en bloed vallen hier NIET onder (zie Type 2).',
+          'Drugs (bijv. drugs, wiet, cocaine). Alcohol valt hier NIET onder (zie Type 2).',
+          'Nationaliteit, taal, volk, etniciteit, ras of religieuze identiteit buiten Nederland en België — automatisch Type 1, hoe bekend ook (bijv. Frans, Duits, Turks, Engelsman, jood, moslim, christen). Nederlands en Vlaams vallen hier NIET onder (zie Type 2).',
+          'Afkorting — automatisch Type 1, ongeacht hoe vaak die in het dagelijks leven voorkomt (bijv. AAA, ANWB). Het feit dat het een afkorting is, is genoeg; bekendheid hoeft niet gecontroleerd te worden.',
+          'Pure klanknabootsingen (bijv. au, oei, bah). Tussenwerpsels met betekenis (hallo, nee, hoera) vallen hier NIET onder.',
+          'Leenwoorden die niet ingeburgerd zijn in het Nederlands. Ingeburgerde leenwoorden (team, film, sport) vallen hier NIET onder.',
+          'Zeldzame niet-standaardspellingen. Gangbare varianten zijn Type 2.',
+          'Woorden van minder dan 3 letters, waarbij ĳ als één letter telt (bijv. ĳs, bĳ, hĳ, ei, nu).',
+          'Woorden waarvan de betekenis niet vast te stellen is: als je de betekenis niet kent, markeer het woord als Type 1.',
+          'Voorbeelden: tyfus — wordt vooral als vloek gebruikt, de ziekte heet tegenwoordig anders; verdorie — ook milde religieuze vloeken zijn Type 1; ANWB — afkorting, automatisch Type 1; Frans — niet-Nederlandse nationaliteit en taal; eikel — de betekenis als scheldwoord overheerst die van de vrucht.'
+        ], kisacasi: 'Eigennamen, scheldwoorden, vloeken, seksuele inhoud, doden en marteling, drugs, niet-Nederlandse identiteiten, afkortingen, klanknabootsingen, niet-ingeburgerde leenwoorden, zeldzame spellingvarianten, te korte woorden en onbekende woorden: komen nooit in het spel voor.' },
+      { title: 'Type 2 — Geldig, maar beperkt/specialistisch/gevoelig', bullets: [
+          'Het woord is echt en geldig, maar een gemiddelde persoon komt het in het dagelijks leven niet vrij tegen.',
+          'Vaktermen of specialistische woorden (geneeskunde, recht, techniek, wetenschap).',
+          'Zeldzame, verouderde, literaire of zeer formele woorden.',
+          'Spreektaal en straattaal, ook als die heel gangbaar is (bijv. gaaf, vet in de betekenis “cool”, balen, gozer).',
+          'Woorden die alleen in België gangbaar zijn (bijv. frigo, goesting, kot). Woorden die in Nederland gangbaar zijn, worden normaal beoordeeld, ook als ze in België ongewoon zijn (patat, pinnen).',
+          'Dialectwoorden die niet tot het standaard-Nederlands behoren.',
+          'Gangbare niet-standaardspellingen. Zeldzame varianten zijn Type 1.',
+          'Regelmatige vormen: meervouden (huizen, meisjes), regelmatige werkwoordsvormen (fietste, gefietst, belde), verbogen bijvoeglijke naamwoorden (mooie) en regelmatige trappen van vergelijking (mooier, mooiste). Gangbare onregelmatige vormen (liep, ging, kinderen, beter) vallen hier NIET onder (zie Type 3/4).',
+          'Verkleinwoorden die alleen “een kleine …” betekenen (bijv. huisje, katje, lampje). Verkleinwoorden die een eigen woord zijn geworden (meisje, broodje, koekje) vallen hier NIET onder.',
+          'Regelconforme samenstellingen of afleidingen die gewoon de som van de delen zijn en nauwelijks echt gebruikt worden (bijv. muggenbeet, kermissfeer). Vaste begrippen (ziekenhuis, fietspad) vallen hier NIET onder.',
+          'Namen van alcoholische dranken (bijv. bier, wĳn, jenever).',
+          'Namen van God en heiligen (bijv. god, Allah). Gewone religieuze woorden (kerk, bĳbel, moskee, gebed) vallen hier NIET onder.',
+          'Woorden met een algemeen bekende grove of seksuele bijbetekenis, waarbij de neutrale hoofdbetekenis overheerst (bijv. nicht).',
+          'Dood, oorlog, wapens en bloed (bijv. dood, oorlog, wapen, bloed).',
+          'Ziektes en aandoeningen (bijv. griep), ook kanker, pokken en pest, hoewel die ook als vloek gebruikt worden.',
+          'Misdaad (bijv. dief, diefstal) en milde beledigingen (bijv. stom, dom, idioot).',
+          'Vieze dingen (bijv. poep, kots, snot, luis).',
+          'Nederlandse en Belgische plaatsnamen en identiteitswoorden (bijv. Amsterdam, Antwerpen, Nederlands, Vlaams, Belgisch).',
+          'Voorbeelden: gaaf — spreektaal; frigo — Belgisch, in Nederland zegt men koelkast; huizen — regelmatig meervoud van “huis”; huisje — betekent alleen “klein huis”; muggenbeet — de som van de delen, geen vast begrip; bier — alcohol; kanker — de ziekte overheerst, hoewel het ook een zware vloek is; nicht — neutrale hoofdbetekenis, maar met een algemeen bekende scheldbetekenis.'
+        ], kisacasi: 'Het woord is echt en begrijpelijk, maar te technisch, zeldzaam, Belgisch, informeel, grammaticaal of gevoelig voor vrij dagelijks gebruik.' },
+      { title: 'Type 3 — Alledaags, maar geen basiswoordenschat (doel: ca. 30% — geen strikte regel)', bullets: [
+          'Het woord is correct, bekend en in het dagelijks leven begrijpelijk — maar het hoort niet bij de absolute basiswoordenschat die echt iedereen zonder nadenken herkent.',
+          'Test: herken je het woord meteen, zoals “appel”, of heb je even een moment nodig en denk je “o ja, dat bestaat ook”? In het tweede geval: Type 3.',
+          'Vaak iets specifieker, abstracter of gekoppeld aan een bepaalde context (beroep, instelling, vakgebied), zonder daarom een echte vakterm (Type 2) te zijn.',
+          'Gangbare onregelmatige vormen (bijv. liep, ging, kinderen, beter): Type 3 of 4, afhankelijk van hoe bekend ze zijn.',
+          'Verkleinwoorden die een eigen woord zijn geworden en vaste samenstellingen (bijv. meisje, broodje, ziekenhuis, fietspad): Type 3 of 4.',
+          'Ingeburgerde leenwoorden en tussenwerpsels met betekenis (bijv. team, film, hallo): Type 3 of 4.',
+          'Dieren die ook als scheldwoord worden gebruikt, worden normaal beoordeeld als de diernaam gangbaar is (bijv. varken, koe, aap).',
+          'Gewone religieuze woorden (bijv. kerk, bĳbel, moskee) en alledaagse emoties en negatieve woorden (bijv. verdriet, angst, fout) worden normaal beoordeeld.',
+          'In het woordenboek staan of op school geleerd worden is NIET genoeg.',
+          'Doel: ongeveer 30% van een batch — als grove richting, geen strikte regel.',
+          'Voorbeelden: vergadering — gangbaar, maar niet zo concreet-alledaags als Type 4; uitleggen — alledaags werkwoord; bibliotheek — iedereen kent het, maar geen voorwerp dat je dagelijks gebruikt; snel — gangbaar bijvoeglijk naamwoord, minder “direct” dan concrete zelfstandige naamwoorden van Type 4.'
+        ], kisacasi: 'Alledaags en bekend bij de gemiddelde spreker in Nederland (ca. 30% van de batch) — vertrouwd, maar niet de absolute basiswoordenschat (Type 4).' },
+      { title: 'Type 4 — Basiswoordenschat, het makkelijkst herkenbaar (doel: ca. 20% — geen strikte regel)', bullets: [
+          'Woorden die echt iedereen kent — ongeacht leeftijd, opleiding of afkomst.',
+          'Meestal concrete alledaagse voorwerpen, basale levende wezens, alledaagse handelingen en begrippen — woorden die een kind als eerste leert.',
+          'Ook onregelmatige vormen, eigen verkleinwoorden en vaste samenstellingen kunnen Type 4 zijn als ze net zo basaal zijn (bijv. ging, meisje, ziekenhuis).',
+          'Dit zijn de minst omstreden woorden van het woordenboek.',
+          'Ongeveer een vijfde van een batch zou Type 4 moeten zijn; perfecte nauwkeurigheid is niet nodig, maar houd deze verhouding in de gaten.',
+          'Woorden die dit type duidelijk verdienen, ruimhartig zo indelen.',
+          'Voorbeelden: boom, stoel, telefoon, fiets, huis, kat, vogel, appel, water, eten, groot.'
+        ], kisacasi: 'Basiswoordenschat die echt iedereen meteen kent (ca. 20% van de batch). Woorden die dit duidelijk verdienen, ruimhartig zo indelen.' }
+    ]
+  },
+  PL: {
+    label: 'Typy słów',
+    note: 'Polskie litery (ą, ć, ę, ł, ń, ó, ś, ź, ż) są osobnymi literami i każda liczy się jako jedna litera. Czasowniki zwrotne występują bez „się” (bać = bać się). Akcenty z innych języków są usunięte (attache). Lista zawiera tylko wybrane formy odmiany (np. mianownik liczby pojedynczej i mnogiej), nie wszystkie przypadki.',
+    types: [
+      { title: 'Typ 1 — Całkowicie wykluczone z gry', bullets: [
+          'Nazwy własne: osoby, marki, firmy oraz miejsca poza Polską (np. Paryż, Berlin). Polskie nazwy miejscowe NIE należą tutaj (zob. Typ 2).',
+          'Wulgaryzmy, przekleństwa, obelgi lub treści jednoznacznie seksualne — razem ze wszystkimi wyrazami pochodnymi (np. kurwa, chuj, jebać, pierdolić, wkurwić). Wyjątek: wyraz pochodny, którego pozytywne znaczenie wyraźnie dominuje i który jest powszechnie używany (np. zajebisty), ocenia się normalnie.',
+          'Złagodzone przekleństwa, jeśli dominuje użycie jako przekleństwo (np. cholera, kurde, psiakrew). Jeśli dominuje pierwotne znaczenie, słowo ocenia się normalnie (kurczę = pisklę).',
+          'Wykrzyknienia i przekleństwa religijne (np. Jezu, Boże, Matko Boska użyte jako wykrzyknienie).',
+          'Nazwy zwierząt, których obraźliwe znaczenie dominuje (np. suka). Zwierzęta, których zwykłe znaczenie jest powszechne (świnia, krowa, małpa), NIE należą tutaj.',
+          'Zabijanie, morderstwo, samobójstwo, zabójca, zwłoki i tortury (np. zabić, zabójca, zwłoki, trup, tortury). Śmierć, wojna, broń i krew NIE należą tutaj (zob. Typ 2).',
+          'Narkotyki (np. narkotyk, kokaina, marihuana). Alkohol NIE należy tutaj (zob. Typ 2).',
+          'Narodowości, języki, grupy etniczne, rasy i tożsamości religijne niezwiązane z Polską — automatycznie Typ 1, niezależnie od tego, jak są znane (np. Niemiec, niemiecki, angielski, Żyd, Cygan, Murzyn). Słowa związane z Polską (Polak, polski, Ślązak) NIE należą tutaj (zob. Typ 2).',
+          'Skrót — automatycznie Typ 1, niezależnie od tego, jak często występuje w codziennym życiu (np. PKP, ABW). Wystarczy sam fakt, że to skrót; nie trzeba sprawdzać, jak jest znany.',
+          'Czyste wykrzyknienia dźwiękowe (np. ach, och, mhm). Wykrzyknienia z treścią (cześć, halo) NIE należą tutaj.',
+          'Zapożyczenia nieprzyswojone w polszczyźnie (np. challenge). Zapożyczenia przyswojone (sport, film, komputer) NIE należą tutaj.',
+          'Rzadkie niestandardowe formy pisowni. Częste warianty to Typ 2.',
+          'Wyrazy krótsze niż 3 litery (np. na, to, ja).',
+          'Wyrazy o nieustalonym znaczeniu: jeśli nie znasz znaczenia słowa, oznacz je jako Typ 1.',
+          'Przykłady: kurwa — wulgaryzm, Typ 1 razem ze wszystkimi formami i pochodnymi (kurwy, wkurwić); cholera — dominuje użycie jako przekleństwo; suka — dominuje znaczenie obraźliwe; PKP — skrót, automatycznie Typ 1; angielski — język niezwiązany z Polską.'
+        ], kisacasi: 'Nazwy własne, wulgaryzmy, przekleństwa, treści seksualne, zabijanie i tortury, narkotyki, tożsamości niezwiązane z Polską, skróty, wykrzyknienia dźwiękowe, nieprzyswojone zapożyczenia, rzadkie warianty pisowni, zbyt krótkie i nieznane wyrazy: nigdy nie pojawiają się w grze.' },
+      { title: 'Typ 2 — Poprawne, ale ograniczone/specjalistyczne/wrażliwe', bullets: [
+          'Słowo jest prawdziwe i poprawne, ale przeciętna osoba nie spotyka go swobodnie w codziennym życiu.',
+          'Terminy fachowe lub specjalistyczne (medycyna, prawo, technika, nauka).',
+          'Słowa rzadkie, przestarzałe, książkowe lub bardzo formalne, w tym przymiotniki od rzadkich nazw (np. wormacki).',
+          'Język potoczny i młodzieżowy, nawet bardzo częsty (np. spoko, ziomek, fajny, kumpel).',
+          'Słowa gwarowe i regionalne (śląskie, podhalańskie, kaszubskie i inne), nieobecne w polszczyźnie ogólnej.',
+          'Częste niestandardowe warianty pisowni. Rzadkie warianty to Typ 1.',
+          'Regularne formy odmiany, w których końcówka dochodzi do niezmienionego tematu: liczba mnoga (domy, koty), formy czasownika (robię, robisz, zrobił), formy przymiotnika (dobra). Formy ze zmienionym tematem, które same są częste (ręce, psy, piszę, ludzie, lepszy), NIE należą tutaj (zob. Typ 3/4).',
+          'Zdrobnienia i zgrubienia, które znaczą tylko „mały/duży …” (np. krzesełko, psisko). Zdrobnienia, które stały się osobnymi słowami (stolik, domek), NIE należą tutaj.',
+          'Produktywne rzeczowniki odczasownikowe (np. mycie) i produktywne formy z „nie-” (np. niedobry). Słowa zleksykalizowane (zebranie, mieszkanie, jedzenie, niebieski) NIE należą tutaj.',
+          'Złożenia i derywaty zgodne z regułami, ale będące tylko sumą części i rzadko używane.',
+          'Akceptowane, złagodzone zamienniki wulgaryzmów (np. wkurzony).',
+          'Nazwy napojów alkoholowych (np. piwo, wino, wódka).',
+          'Imiona Boga i postaci świętych (np. Bóg). Zwykłe słowa religijne (kościół, biblia, msza) NIE należą tutaj.',
+          'Słowa z powszechnie znanym wulgarnym lub seksualnym drugim znaczeniem, gdy neutralne znaczenie główne dominuje.',
+          'Śmierć, wojna, broń i krew (np. śmierć, wojna, broń, krew).',
+          'Choroby i dolegliwości (np. grypa).',
+          'Przestępstwa (np. złodziej, kradzież) i łagodne obelgi (np. głupi, idiota).',
+          'Rzeczy obrzydliwe (np. wymioty, wesz, smark).',
+          'Polskie nazwy miejscowe i słowa tożsamości związane z Polską (np. Polak, polski, warszawski, Ślązak).',
+          'Przykłady: spoko — język potoczny; domy — regularna liczba mnoga od „dom”; krzesełko — znaczy tylko „małe krzesło”; mycie — produktywny rzeczownik odczasownikowy; wkurzony — akceptowany zamiennik wulgaryzmu; piwo — alkohol; Polak — tożsamość związana z Polską.'
+        ], kisacasi: 'Słowo jest prawdziwe i zrozumiałe, ale zbyt fachowe, rzadkie, potoczne, regionalne, gramatyczne lub wrażliwe do swobodnego codziennego użytku.' },
+      { title: 'Typ 3 — Codzienne, ale nie podstawowe słownictwo (cel: ok. 30% — bez ścisłej normy)', bullets: [
+          'Słowo jest poprawne, znane i zrozumiałe w codziennym życiu — ale nie należy do absolutnie podstawowego słownictwa, które każdy rozpoznaje od razu, bez zastanowienia.',
+          'Test: czy rozpoznajesz słowo od razu, jak „jabłko”, czy potrzebujesz chwili i myślisz „aha, takie słowo też jest”? W drugim przypadku: Typ 3.',
+          'Często bardziej szczegółowe, abstrakcyjne lub związane z określonym kontekstem (praca, instytucja, dziedzina), ale nie jest czysto fachowym terminem (Typ 2).',
+          'Częste formy ze zmienionym tematem (np. ręce, psy, piszę, ludzie, szedł, lepszy): Typ 3 lub 4, zależnie od tego, jak są znane.',
+          'Zdrobnienia i rzeczowniki odczasownikowe, które stały się osobnymi słowami, oraz przymiotniki od imiesłowów (np. stolik, domek, zebranie, mieszkanie, ukryty): Typ 3 lub 4.',
+          'Przyswojone zapożyczenia i wykrzyknienia z treścią (np. sport, film, komputer, cześć): Typ 3 lub 4.',
+          'Zwierzęta, których nazwy bywają też obelgą, ocenia się normalnie, jeśli zwykłe znaczenie jest powszechne (np. świnia, krowa, małpa).',
+          'Zwykłe słowa religijne (np. kościół, biblia) oraz codzienne uczucia i słowa negatywne (np. smutek, strach, błąd) ocenia się normalnie.',
+          'Czasowniki dokonane i niedokonane to osobne słowa: robić i zrobić ocenia się oddzielnie.',
+          'Samo występowanie w słowniku lub nauka w szkole NIE wystarcza.',
+          'Cel: około 30% partii — jako ogólna tendencja, nie ścisła norma.',
+          'Przykłady: zebranie — znane, ale nie tak konkretne i codzienne jak Typ 4; wyjaśnić — codzienny czasownik; biblioteka — każdy ją zna, ale to nie przedmiot codziennego użytku; szybki — częsty przymiotnik, mniej „natychmiastowy” niż konkretne rzeczowniki z Typu 4.'
+        ], kisacasi: 'Codzienne i znane przeciętnemu użytkownikowi języka w Polsce (ok. 30% partii) — znajome, ale nie absolutnie podstawowe słownictwo (Typ 4).' },
+      { title: 'Typ 4 — Słownictwo podstawowe, najprostsze do rozpoznania (cel: ok. 20% — bez ścisłej normy)', bullets: [
+          'Słowa, które naprawdę zna każdy — niezależnie od wieku, wykształcenia czy pochodzenia.',
+          'Zwykle konkretne przedmioty codziennego użytku, podstawowe istoty żywe, codzienne czynności i pojęcia — słowa, których dziecko uczy się najpierw.',
+          'Także formy ze zmienionym tematem, zdrobnienia i rzeczowniki odczasownikowe mogą być Typem 4, jeśli są równie podstawowe (np. ludzie, dzieci, jedzenie).',
+          'To najmniej sporne słowa w słowniku.',
+          'Około jednej piątej partii powinno należeć do tego typu; idealna dokładność nie jest potrzebna, ale warto pilnować tej proporcji.',
+          'Słowa, które wyraźnie na to zasługują, klasyfikuj tu hojnie.',
+          'Przykłady: dom, drzewo, krzesło, telefon, kot, pies, ptak, jabłko, woda, chleb, jeść, duży.'
+        ],         kisacasi: 'Podstawowe słownictwo, które naprawdę każdy zna od razu (ok. 20% partii). Słowa, które wyraźnie na to zasługują, klasyfikuj tu hojnie.' }
+    ]
+  },
+  NO: {
+    label: 'Typebeskrivelser',
+    types: [
+      { title: 'Type 1 — Kan ikke brukes i spillet', bullets: [
+          'Banning og skjellsord, også når ordet har en uskyldig betydning men banneordet er det folk tenker på først (f.eks. faen, jævla, helvete, satan, pikk)',
+          'Nedsettende ord om grupper av mennesker (f.eks. neger, soper)',
+          'Seksuelt innhold: sex, porno, eksplisitte seksuelle ord og seksuell vold (f.eks. knulle, porno, sex, kåt, voldtekt). Naken, bryst og rumpe er hverdagsord og er ikke her',
+          'Drap, selvmord, lik (døde kropp) og tortur (f.eks. drap, drepe, mord, selvmord, tortur). Merk: lik i betydningen «lik, samme» er Type 3',
+          'Narkotika og rusmidler (f.eks. narkotika, hasj, kokain, heroin). Alkohol er Type 2; tobakk og snus vurderes normalt',
+          'Grove og ekle ord om avføring, oppkast, urin og snørr (f.eks. bæsj, lort, spy, snørr, piss, lus)',
+          'Hellige navn (f.eks. gud, Allah, Jesus). Kirke, bibel og bønn vurderes normalt',
+          'Alle identitetsord: nasjonalitet, opphav, region, språk, religion, seksuell orientering og sensitive ideologier, også norsk og samisk (f.eks. norsk, nordmann, same, svensk, bergenser, muslim, jøde, homofil, nazist). Ord om migrasjonsstatus (innvandrer, flyktning, turist) er ikke identitetsord',
+          'Egennavn der navnet er det folk tenker på først: personnavn, stedsnavn, merkenavn',
+          'Forkortelser som leses bokstav for bokstav, uansett hvor kjente de er (f.eks. tv, pc, sms)',
+          'Fremmedord som ikke er etablert i bokmål, og sjeldne ikke-standard skrivemåter',
+          'Ord med færre enn 3 bokstaver (æ, ø, å, é, ô, ê og ü teller som én bokstav)',
+          'Sensitive ord som en vurderer skal avgjøre (hen, fan)',
+          'Ord med ukjent betydning, og ord med to like vanlige betydninger av ulik type'
+        ], kisacasi: 'Støtende eller sensitivt innhold, et egennavn eller en forkortelse, for kort, eller usikker betydning.' },
+      { title: 'Type 2 — Gyldig, men bare som ekstraord', bullets: [
+          'Sjeldne, foreldede, litterære eller spesialiserte ord, og ord som er lite brukt i hverdagen',
+          'Fagord: medisin, jus, kjemi, data, grammatikk osv.',
+          'Dialektord, slang og muntlige ord (f.eks. kul i betydningen «tøff»), og rene lydord (f.eks. mjau, voff, pang)',
+          'Den minst brukte av to offisielle skrivemåter (f.eks. mjølk ved siden av melk, bjerk ved siden av bjørk, bru ved siden av bro, frem ved siden av fram)',
+          'Aksentform når aksenten ikke endrer betydningen (f.eks. idé ved siden av ide, kafé ved siden av kafe)',
+          'Frie sammensetninger som bare er summen av delene (f.eks. kakebit, sandkorn) og sjeldne avledninger. Etablerte sammensetninger (fotball, sykehus) kan være Type 3',
+          'Uskyldige ord med en vulgær sidebetydning som alle kjenner (f.eks. mus, pung, lapp)',
+          'Religiøse ord: overnaturlige vesener og liturgiske ord (f.eks. engel, djevel, amen)',
+          'Alkohol, død, begravelse, grav, krig, våpen og blod (f.eks. vin, pils, død, grav, kiste, krig, pistol). Kniv er Type 3',
+          'Sykdom, kriminalitet og milde fornærmelser',
+          'Milde og barnslige kroppsord (f.eks. tisse, promp, møkk, skitt) og milde eder (f.eks. dæven, dægeren, filleren, jøsses)'
+        ], kisacasi: 'Ordet er ekte og meningsfylt, men for sjeldent, for smalt, en annen skrivemåte, eller litt sensitivt. Det kan godtas som ekstraord, men aldri som målord.' },
+      { title: 'Type 3 — Spillbart ord', bullets: [
+          'Ord som en vanlig voksen bokmålsleser kjenner igjen uten kontekst',
+          'Brukes aktivt i flere hverdagssituasjoner; å stå i ordboka er ikke nok',
+          'Konkrete ting (f.eks. hus, bok, katt), vanlige verb i infinitiv (f.eks. spise, forstå), vanlige adjektiv (f.eks. stor, naken, umulig) og kjente begreper (f.eks. frihet)',
+          'Etablerte sammensetninger og etablerte lånord (f.eks. sykehus, fotball, epletre, telefon, jobb, film)',
+          'Den skrivemåten folk faktisk bruker (f.eks. melk, bjørk, bro, kafe)',
+          'Hverdagslige religiøse ord (f.eks. kirke, bibel, bønn), tobakk (f.eks. snus, sigarett) og kniv',
+          'Dyr, også når ordet brukes som skjellsord (f.eks. svin, ape, rotte)',
+          'Vanlige interjeksjoner (f.eks. hei, takk, herregud, jøss, søren, pokker)',
+          'Betydningen folk tenker på først avgjør (f.eks. lik «lik, samme» og bok «bok» gjør ordet til Type 3)'
+        ], kisacasi: 'Alle kjenner det, alle forstår det, ingen blir overrasket i spillet.' },
+      { title: 'Type 4 — Kjerneord', bullets: [
+          'Ord som alle kjenner og bruker, uansett alder, utdanning eller hvor i landet de bor',
+          'Uunnværlige substantiv, adjektiv og verb i daglig tale',
+          'Verb i infinitiv er med når de er grunnleggende og lette å forstå (f.eks. spise, drikke, løpe, sove)',
+          'Ingen forklaring eller kontekst trengs; alle tenker straks på det samme',
+          'Det mest behagelige og morsomme laget i spillet',
+          'Eksempler: hus, vann, sol, stor, liten, løpe, spise, mor, far, hund, katt, glad'
+        ], kisacasi: 'Kjent for alle, en del av hverdagen, ubestridt vanlige norske ord.' }
+    ]
+  },
+  SE: {
+    label: 'Typbeskrivningar',
+    types: [
+      { title: 'Typ 1 — Kan inte användas i spelet', bullets: [
+          'Svordomar och skällsord, även när ordet har en oskyldig betydelse men svordomen är det man tänker på först (t.ex. fan, jävla, jävlar, jävel, helvete, skit)',
+          'Nedsättande ord om grupper av människor (t.ex. neger, flata)',
+          'Sexuellt innehåll: sexuella handlingar, porr, explicita sexuella ord och sexuellt våld (t.ex. sex, porr, våldtäkt)',
+          'Dödande, mord, självmord och tortyr (t.ex. döda, mord, självmord, tortyr). Obs: lik i betydelsen «lik, liknande» är Typ 3',
+          'Narkotika och droger (t.ex. narkotika, hasch, kokain, heroin). Alkohol är Typ 2; tobak och snus bedöms normalt',
+          'Grova och äckliga ord om avföring, kräkningar, urin och snor (t.ex. bajs, piss, spy, spya, snor, lus)',
+          'Heliga namn (t.ex. gud). Kyrka, bibel och bön bedöms normalt',
+          'Alla identitetsord: nationalitet, ursprung, region, språk, religion, sexuell läggning och känsliga ideologier, även svenska, finska och samiska (t.ex. svensk, svenska, finne, finsk, same, samisk, muslim, bög, zigenare, nazist). Ord om migrationsstatus (invandrare, flykting, turist) är inte identitetsord',
+          'Egennamn där namnet är det man tänker på först: personnamn, ortnamn, varumärken',
+          'Förkortningar som uttalas bokstav för bokstav, hur kända de än är (t.ex. tv, pc, sms)',
+          'Lånord som inte är etablerade i svenskan, och sällsynta icke-standardstavningar',
+          'Ord med färre än 3 bokstäver (å, ä, ö, é och ü räknas som en bokstav)',
+          'Ord med okänd betydelse, och ord med två lika vanliga betydelser av olika typ'
+        ], kisacasi: 'Stötande eller känsligt innehåll, ett egennamn eller en förkortning, för kort, eller osäker betydelse.' },
+      { title: 'Typ 2 — Giltigt, men bara som extraord', bullets: [
+          'Sällsynta, ålderdomliga, litterära eller specialiserade ord, och ord som sällan används i vardagen',
+          'Fackord: medicin, juridik, kemi, data, grammatik osv.',
+          'Dialektord, slang och vardagliga ord (t.ex. snubbe, polare, käka), och rena ljudord (t.ex. mjau, pang, plask)',
+          'Talspråkliga stavningar (t.ex. sej, nåt). Den officiella stavningen bedöms normalt',
+          'Ovanliga oregelbundna böjningsformer. Vanliga former (t.ex. bäst, alla, satt, bröt) kan vara Typ 3',
+          'Den minst använda av två officiella stavningar, och accentform när accenten inte ändrar betydelsen (t.ex. fanér bredvid faner)',
+          'Fria sammansättningar som bara är summan av delarna, och ovanliga avledningar. Etablerade sammansättningar (fotboll, sjukhus) kan vara Typ 3',
+          'Oskyldiga ord med en vulgär bibetydelse som alla känner till (t.ex. mus, pung, lapp)',
+          'Religiösa ord: övernaturliga väsen och liturgiska ord (t.ex. ängel, djävul, amen)',
+          'Alkohol, död, begravning, grav, krig, vapen och blod (t.ex. vin, grav, kista, krig, pistol). Kniv är Typ 3',
+          'Sjukdom, brott och milda förolämpningar',
+          'Milda och barnsliga kroppsord (t.ex. kiss, kissa, prutt, fis, snopp) och milda svordomar (t.ex. jäkla, jäkel, tusan, attans, fasiken)'
+        ], kisacasi: 'Ordet är äkta och meningsfullt, men för sällsynt, för smalt, en annan stavning, eller lite känsligt. Det kan godtas som extraord, men aldrig som målord.' },
+      { title: 'Typ 3 — Spelbart ord', bullets: [
+          'Ord som en vanlig vuxen svensktalande i Sverige eller Finland känner igen utan sammanhang. Finlandssvenska ord bedöms normalt',
+          'Används aktivt i flera vardagssituationer; att stå i ordboken räcker inte',
+          'Konkreta saker (t.ex. bok, katt, telefon), vanliga verb (t.ex. förstå), vanliga adjektiv och kända begrepp (t.ex. frihet, kanske, alltid)',
+          'Vanliga oregelbundna former (t.ex. bäst, alla, satt, bröt)',
+          'Etablerade sammansättningar och etablerade lånord (t.ex. fotboll, sjukhus)',
+          'Vardagliga religiösa ord (t.ex. kyrka, bibel, bön), snus och kniv',
+          'Pronomenet hen, och kulturord (t.ex. fika, lagom)',
+          'Djur, även när ordet används som skällsord (t.ex. svin, apa)',
+          'Betydelsen man tänker på först avgör (t.ex. lik «lik, liknande» och idé «tanke» gör ordet till Typ 3)'
+        ], kisacasi: 'Alla känner till det, alla förstår det, ingen blir överraskad i spelet.' },
+      { title: 'Typ 4 — Kärnord', bullets: [
+          'Ord som alla känner till och använder, oavsett ålder, utbildning eller var de bor',
+          'Oumbärliga substantiv, adjektiv och verb i vardagligt tal',
+          'Verb i grundform ingår när de är grundläggande och lätta att förstå (t.ex. äta, dricka, springa, sova)',
+          'Ingen förklaring eller sammanhang behövs; alla tänker genast på samma sak',
+          'Det mest bekväma och roliga lagret i spelet',
+          'Exempel: hus, vatten, sol, stor, liten, springa, äta, mamma, pappa, hund, katt, glad'
+        ], kisacasi: 'Känt av alla, en del av vardagen, självklart vanliga svenska ord.' }
+    ]
+  }
+};
+
+var API_URL = 'https://script.google.com/macros/s/AKfycbz8-vhQr85mR5_W2U8h3me7nvYgcaR1qq4fiQumyTnRg9Y-u-d--saWnHygb7RudV_Cdw/exec';
+var PAGE_SIZE = 10;
+var AUTOSAVE_INTERVAL_MS = 30000; // 30 saniye (eskiden 120000 idi; artık guard olduğu için sık kayıt güvenli)
+
+// URL parametreleri
+var urlP = new URLSearchParams(window.location.search);
+var TASK = (urlP.get('task') || '').toUpperCase();   // örn: "EN_005"
+var LANG = TASK ? TASK.split('_')[0] : '';            // örn: "EN"
+var PRE_WORKER = urlP.get('worker') || '';
+
+var workerId = '';
+var allWords = [];      // tum kelimeler (sabit sira)
+var selections = {};    // {globalIndex: type}
+var savedSelections = {};  // sheete kaydedilmis olanlar (karsilastirma icin)
+var countedDone = {};   // {globalIndex: true} - progress sayacina dahil edilmis mi (save durumundan BAGIMSIZ)
+var currentPage = 0;
+var totalPages = 0;
+var totalDone = 0;
+
+// Save concurrency guard (bkz. v6 değişiklik logu #1)
+var isSavingInProgress = false;
+var saveAgainNeeded = false;
+
+// ── Fetch ──
+function apiFetch(params) {
+  var url = new URL(API_URL);
+  Object.keys(params).forEach(function(k) { url.searchParams.set(k, String(params[k])); });
+  var controller = new AbortController();
+  var timeout = setTimeout(function() { controller.abort(); }, 120000);
+  return fetch(url.toString(), { signal: controller.signal })
+    .then(function(res) { clearTimeout(timeout); if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .catch(function(err) {
+      clearTimeout(timeout);
+      console.error('[apiFetch] failed', {
+        url: url.toString(),
+        params: params,
+        name: err && err.name,
+        message: err && err.message,
+        error: err
+      });
+      if (err.name === 'AbortError') throw new Error('Timeout');
+      throw err;
+    });
+}
+
+// ── Start ──
+function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+
+function startApp() {
+  var input = document.getElementById('workerInput').value.trim().toLowerCase();
+  if (!input) return;
+  if (!isValidEmail(input)) {
+    document.getElementById('emailError').style.display = 'block';
+    document.getElementById('workerInput').focus();
+    return;
+  }
+  document.getElementById('emailError').style.display = 'none';
+  workerId = input;
+  try { localStorage.setItem('workerId', workerId); } catch(e) {}
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').classList.add('active');
+  document.getElementById('workerBadge').textContent = workerId;
+  document.getElementById('langBadge').textContent = LANG || '—';
+  document.getElementById('batchBadge').textContent = TASK || '—';
+  loadAllWords();
+}
+(function() {
+  var langNames = { TR: 'Turkish', EN: 'English', RU: 'Russian', ES: 'Spanish', PT: 'Portuguese', FR: 'French', DE: 'German', ID: 'Indonesian', IT: 'Italian', NL: 'Dutch', PL: 'Polish', NO: 'Norwegian', SE: 'Swedish' };
+  var name = langNames[LANG] || LANG;
+  document.getElementById('loginTitle').textContent = name ? 'Word Classifier — ' + name : 'Word Classifier';
+  if (PRE_WORKER) {
+    document.getElementById('workerInput').value = PRE_WORKER;
+  } else {
+    try { var s = localStorage.getItem('workerId'); if (s) document.getElementById('workerInput').value = s; } catch(e) {}
+  }
+  renderSidebar();
+})();
+document.getElementById('workerInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') startApp(); });
+
+// ── Tum kelimeleri yukle (tek seferde) ──
+function loadAllWords() {
+  setLoading(true); hideError();
+  if (!TASK) { showError('Geçersiz link. Lütfen size verilen linki kullanın.'); return; }
+  var params = { action: 'getWords', worker: workerId, task: TASK };
+
+  apiFetch(params)
+  .then(function(data) {
+    if (data.error) throw new Error(data.error);
+    allWords = data.words;
+    totalPages = Math.ceil(allWords.length / PAGE_SIZE);
+
+    // Mevcut siniflandirmalari yukle
+    selections = {};
+    savedSelections = {};
+    countedDone = {};
+    totalDone = 0;
+    allWords.forEach(function(w, i) {
+      if (w.type) {
+        var t = parseInt(w.type);
+        if (t >= 1 && t <= 4) {
+          selections[i] = t;
+          savedSelections[i] = t;
+          countedDone[i] = true;
+          totalDone++;
+        }
+      }
+    });
+
+    updateProgress();
+    if (allWords.length === 0) { showDone(); return; }
+    currentPage = 0;
+
+    // Ilk yapilmamis sayfaya git
+    for (var p = 0; p < totalPages; p++) {
+      var start = p * PAGE_SIZE;
+      var end = Math.min(start + PAGE_SIZE, allWords.length);
+      var allPageDone = true;
+      for (var j = start; j < end; j++) {
+        if (selections[j] === undefined) { allPageDone = false; break; }
+      }
+      if (!allPageDone) { currentPage = p; break; }
+    }
+
+    renderPage();
+    setLoading(false);
+  })
+  .catch(function(err) { showError('Loading failed: ' + err.message); });
+}
+
+// ── Render ──
+function renderPage() {
+  var container = document.getElementById('wordCards');
+  container.innerHTML = '';
+  document.getElementById('navButtons').style.display = 'flex';
+
+  var start = currentPage * PAGE_SIZE;
+  var end = Math.min(start + PAGE_SIZE, allWords.length);
+
+  for (var i = start; i < end; i++) {
+    var w = allWords[i];
+    var sel = selections[i];
+    var card = document.createElement('div');
+    card.className = 'word-card' + (sel ? ' selected' : '');
+    card.id = 'card-' + i;
+    card.innerHTML =
+      '<div class="word-top">' +
+        '<span class="word-text"><span class="word-index">' + (i + 1) + '</span>' + escapeHtml(w.kelime) + '</span>' +
+        '<span class="word-meta">' + w.kelime.length + ' letters</span>' +
+      '</div>' +
+      '<div class="type-buttons">' +
+        '<button class="type-btn' + (sel === 1 ? ' active' : '') + '" onclick="selectType(' + i + ',1)">Type 1</button>' +
+        '<button class="type-btn' + (sel === 2 ? ' active' : '') + '" onclick="selectType(' + i + ',2)">Type 2</button>' +
+        '<button class="type-btn' + (sel === 3 ? ' active' : '') + '" onclick="selectType(' + i + ',3)">Type 3</button>' +
+        '<button class="type-btn' + (sel === 4 ? ' active' : '') + '" onclick="selectType(' + i + ',4)">Type 4</button>' +
+      '</div>';
+    container.appendChild(card);
+  }
+  updateNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Type sec ──
+function selectType(i, type) {
+  selections[i] = type;
+  var card = document.getElementById('card-' + i);
+  card.className = 'word-card selected';
+  var btns = card.querySelectorAll('.type-btn');
+  btns.forEach(function(b) { b.classList.remove('active'); });
+  btns[type - 1].classList.add('active');
+
+  // Sayaç, save durumundan bağımsız: bu kelime en az bir kez seçildi mi diye bakıyor.
+  if (!countedDone[i]) {
+    countedDone[i] = true;
+    totalDone++;
+    updateProgress();
+  }
+
+  updateNav();
+}
+
+// ── Nav ──
+// lastNavAt: hızlı çift tıklamada (veya çift Enter'da) goNext/goBack'in aynı
+// anda iki kez çalışıp currentPage'i 2 birden artırması/azaltması, arada bir
+// sayfayı (10 kelime) hiç göstermeden atlamasına yol açıyordu. Kısa bir
+// debounce ile bu önleniyor.
+var lastNavAt = 0;
+var NAV_DEBOUNCE_MS = 400;
+function goNext() {
+  var now = Date.now();
+  if (now - lastNavAt < NAV_DEBOUNCE_MS) return;
+  lastNavAt = now;
+  saveProgress();
+  if (currentPage < totalPages - 1) { currentPage++; renderPage(); }
+}
+function goBack() {
+  var now = Date.now();
+  if (now - lastNavAt < NAV_DEBOUNCE_MS) return;
+  lastNavAt = now;
+  saveProgress();
+  if (currentPage > 0) { currentPage--; renderPage(); }
+}
+function updateNav() {
+  document.getElementById('backBtn').disabled = (currentPage <= 0);
+  var start = currentPage * PAGE_SIZE;
+  var end = Math.min(start + PAGE_SIZE, allWords.length);
+  var allDone = true;
+  for (var j = start; j < end; j++) { if (selections[j] === undefined) { allDone = false; break; } }
+  document.getElementById('nextBtn').disabled = !allDone;
+  document.getElementById('nextBtn').textContent = allDone ? 'Next →' : 'Select all to continue';
+  document.getElementById('pageInfo').textContent = (currentPage + 1) + ' / ' + totalPages;
+}
+
+// GET URL'si uzayınca istek düşüyor ve biriken seçimler sheet'e hiç yazılmıyor.
+// Bu yüzden bekleyenlerin hepsi değil, en fazla SAVE_CHUNK kadarı gider.
+var SAVE_CHUNK = 40;
+
+function saveProgress() {
+  if (isSavingInProgress) {
+    // Zaten bir save devam ediyor: yeni bir istek AÇMA, mevcut save bitince
+    // tekrar tetiklenmesi için işaretle. Bu sayede hem duplicate kayıt riski
+    // ortadan kalkıyor, hem de bu sırada yapılan yeni seçimler kaybolmuyor.
+    saveAgainNeeded = true;
+    return;
+  }
+
+  var toSave = [];
+  for (var i = 0; i < allWords.length; i++) {
+    if (selections[i] !== undefined && selections[i] !== savedSelections[i]) {
+      toSave.push({ idx: i, w: allWords[i], type: selections[i] });
+    }
+  }
+  if (toSave.length === 0) return;
+
+  var batch = toSave.slice(0, SAVE_CHUNK);
+  isSavingInProgress = true;
+  saveAgainNeeded = false;
+  setSave('Saving...');
+
+  var payload = batch.map(function(item) {
+    // row: aynı kelime task içinde tekrar edebildiği için backend'de birincil
+    // eşleştirme anahtarı — bkz. gas_code.js submitBatch.
+    return { kelime: item.w.kelime, row: item.w.row, harf_sayisi: item.w.kelime.length, type: item.type };
+  });
+
+  apiFetch({
+    action: 'submitBatch',
+    worker: workerId,
+    task: TASK,
+    words: JSON.stringify(payload)
+  })
+  .then(function(data) {
+    if (data && data.error) throw new Error(data.error); // sunucu hata dönerse basarili sayma
+    batch.forEach(function(item) { savedSelections[item.idx] = item.type; });
+    isSavingInProgress = false;
+    if (toSave.length > batch.length || saveAgainNeeded) {
+      saveAgainNeeded = false;
+      saveProgress();
+      return;
+    }
+    setSave('Saved ✓');
+    setTimeout(function() { setSave(''); }, 2000);
+  })
+  .catch(function(err) {
+    console.error('[saveProgress] apiFetch failed', {
+      worker: workerId,
+      task: TASK,
+      wordCount: payload.length,
+      name: err && err.name,
+      message: err && err.message,
+      error: err
+    });
+    isSavingInProgress = false;
+    setSave('Retrying...');
+    setTimeout(function() { setSave(''); }, 1500);
+    setTimeout(saveProgress, 1500); // basarisiz oldu, kisa sure sonra tekrar dene
+  });
+}
+
+// ── Sayfa/sekme kapanirken en son hali göndermeyi dene (best-effort) ──────
+// keepalive:true ile — sekme kapansa bile tarayıcı isteği tamamlamaya çalışır.
+// Önceden bu hiç yoktu; normal fetch sayfa kapanınca iptal olabiliyordu.
+function sendKeepaliveSave() {
+  var toSave = [];
+  for (var i = 0; i < allWords.length; i++) {
+    if (selections[i] !== undefined && selections[i] !== savedSelections[i]) {
+      toSave.push({ kelime: allWords[i].kelime, row: allWords[i].row, harf_sayisi: allWords[i].kelime.length, type: selections[i] });
+    }
+  }
+  if (toSave.length === 0) return;
+  toSave = toSave.slice(0, SAVE_CHUNK);
+  try {
+    var url = new URL(API_URL);
+    url.searchParams.set('action', 'submitBatch');
+    url.searchParams.set('worker', workerId);
+    url.searchParams.set('task', TASK);
+    url.searchParams.set('words', JSON.stringify(toSave));
+    fetch(url.toString(), { keepalive: true });
+  } catch (e) { /* sessizce yut, bu zaten best-effort bir son deneme */ }
+}
+window.addEventListener('beforeunload', sendKeepaliveSave);
+window.addEventListener('pagehide', sendKeepaliveSave); // bazi tarayicilar/mobil beforeunload tetiklemeyebilir
+
+setInterval(saveProgress, AUTOSAVE_INTERVAL_MS);
+
+// ── UI ──
+function updateProgress() {
+  var pct = allWords.length > 0 ? (totalDone / allWords.length * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = totalDone + ' / ' + allWords.length + ' (' + pct.toFixed(1) + '%)';
+}
+function setSave(t) { var el = document.getElementById('saveIndicator'); el.textContent = t; el.className = 'save-indicator' + (t.indexOf('Saving') >= 0 ? ' saving' : ''); }
+function setLoading(s) {
+  document.getElementById('loadingState').style.display = s ? 'flex' : 'none';
+  document.getElementById('errorFull').style.display = 'none';
+  document.getElementById('wordCards').style.display = s ? 'none' : 'block';
+  document.getElementById('navButtons').style.display = s ? 'none' : 'flex';
+  document.getElementById('doneScreen').style.display = 'none';
+}
+function showDone() { setLoading(false); document.getElementById('wordCards').style.display = 'none'; document.getElementById('navButtons').style.display = 'none'; document.getElementById('doneScreen').style.display = 'block'; saveProgress(); }
+function showError(m) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('wordCards').style.display = 'none';
+  document.getElementById('navButtons').style.display = 'none';
+  document.getElementById('errorFullMsg').textContent = m;
+  document.getElementById('errorFull').style.display = 'flex';
+}
+function hideError() { document.getElementById('errorFull').style.display = 'none'; }
+function escapeHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function toggleTypeDesc() {
+  var grid = document.getElementById('typeGrid');
+  var btn = document.getElementById('typeToggle');
+  var isOpen = grid.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+}
+function renderSidebar() {
+  var desc = DESCRIPTIONS[LANG] || DESCRIPTIONS['TR'];
+  document.getElementById('toggleLabel').textContent = desc.label;
+  var grid = document.getElementById('typeGrid');
+  var note = desc.note ? '<p class="type-note">' + escapeHtml(desc.note) + '</p>' : '';
+  grid.innerHTML = note + desc.types.map(function(d) {
+    return '<div class="type-desc"><h3>' + escapeHtml(d.title) + '</h3><ul>' +
+      d.bullets.map(function(b) { return '<li>' + escapeHtml(b) + '</li>'; }).join('') +
+      '</ul><p class="kisacasi">' + escapeHtml(d.kisacasi) + '</p></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>
