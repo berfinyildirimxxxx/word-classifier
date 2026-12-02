@@ -881,107 +881,107 @@ var DESCRIPTIONS = {
   NO: {
     label: 'Typebeskrivelser',
     types: [
-      { title: 'Type 1 — Kan ikke brukes i spillet', bullets: [
-          'Banning og skjellsord, også når ordet har en uskyldig betydning men banneordet er det folk tenker på først (f.eks. faen, jævla, helvete, satan, pikk)',
-          'Nedsettende ord om grupper av mennesker (f.eks. neger, soper)',
-          'Seksuelt innhold: sex, porno, eksplisitte seksuelle ord og seksuell vold (f.eks. knulle, porno, sex, kåt, voldtekt). Naken, bryst og rumpe er hverdagsord og er ikke her',
-          'Drap, selvmord, lik (døde kropp) og tortur (f.eks. drap, drepe, mord, selvmord, tortur). Merk: lik i betydningen «lik, samme» er Type 3',
-          'Narkotika og rusmidler (f.eks. narkotika, hasj, kokain, heroin). Alkohol er Type 2; tobakk og snus vurderes normalt',
-          'Grove og ekle ord om avføring, oppkast, urin og snørr (f.eks. bæsj, lort, spy, snørr, piss, lus)',
-          'Hellige navn (f.eks. gud, Allah, Jesus). Kirke, bibel og bønn vurderes normalt',
-          'Alle identitetsord: nasjonalitet, opphav, region, språk, religion, seksuell orientering og sensitive ideologier, også norsk og samisk (f.eks. norsk, nordmann, same, svensk, bergenser, muslim, jøde, homofil, nazist). Ord om migrasjonsstatus (innvandrer, flyktning, turist) er ikke identitetsord',
-          'Egennavn der navnet er det folk tenker på først: personnavn, stedsnavn, merkenavn',
-          'Forkortelser som leses bokstav for bokstav, uansett hvor kjente de er (f.eks. tv, pc, sms)',
-          'Fremmedord som ikke er etablert i bokmål, og sjeldne ikke-standard skrivemåter',
-          'Ord med færre enn 3 bokstaver (æ, ø, å, é, ô, ê og ü teller som én bokstav)',
-          'Sensitive ord som en vurderer skal avgjøre (hen, fan)',
-          'Ord med ukjent betydning, og ord med to like vanlige betydninger av ulik type'
-        ], kisacasi: 'Støtende eller sensitivt innhold, et egennavn eller en forkortelse, for kort, eller usikker betydning.' },
-      { title: 'Type 2 — Gyldig, men bare som ekstraord', bullets: [
-          'Sjeldne, foreldede, litterære eller spesialiserte ord, og ord som er lite brukt i hverdagen',
-          'Fagord: medisin, jus, kjemi, data, grammatikk osv.',
-          'Dialektord, slang og muntlige ord (f.eks. kul i betydningen «tøff»), og rene lydord (f.eks. mjau, voff, pang)',
-          'Den minst brukte av to offisielle skrivemåter (f.eks. mjølk ved siden av melk, bjerk ved siden av bjørk, bru ved siden av bro, frem ved siden av fram)',
-          'Aksentform når aksenten ikke endrer betydningen (f.eks. idé ved siden av ide, kafé ved siden av kafe)',
-          'Frie sammensetninger som bare er summen av delene (f.eks. kakebit, sandkorn) og sjeldne avledninger. Etablerte sammensetninger (fotball, sykehus) kan være Type 3',
-          'Uskyldige ord med en vulgær sidebetydning som alle kjenner (f.eks. mus, pung, lapp)',
-          'Religiøse ord: overnaturlige vesener og liturgiske ord (f.eks. engel, djevel, amen)',
-          'Alkohol, død, begravelse, grav, krig, våpen og blod (f.eks. vin, pils, død, grav, kiste, krig, pistol). Kniv er Type 3',
-          'Sykdom, kriminalitet og milde fornærmelser',
-          'Milde og barnslige kroppsord (f.eks. tisse, promp, møkk, skitt) og milde eder (f.eks. dæven, dægeren, filleren, jøsses)'
-        ], kisacasi: 'Ordet er ekte og meningsfylt, men for sjeldent, for smalt, en annen skrivemåte, eller litt sensitivt. Det kan godtas som ekstraord, men aldri som målord.' },
+      { title: 'Type 1 — Utelukket', bullets: [
+          'Banning, grove skjellsord, nedsettende ord om grupper, hatefulle ytringer og eksplisitt seksuelt innhold',
+          'Grov vold, drap, selvmord, død, lik, tortur og traumatisk eller sterkt forstyrrende innhold',
+          'Grove eller sterkt frastøtende ord om avføring, oppkast, urin, forråtnelse og lignende',
+          'Ulovlige rusmidler og narkotika (f.eks. hasj, kokain, heroin). Alkohol er ikke automatisk Type 1',
+          'Merkenavn, firmanavn og forkortelser som fortsatt fungerer som forkortelser (f.eks. IKEA, NASA, sms)',
+          'Personnavn når navnet er den dominerende betydningen',
+          'Frittstående prefikser og suffikser, ordfragmenter og avkortede former som ikke fungerer som selvstendige ord',
+          'Meningsløse eller ugyldige avledninger; rene utrop som bare uttrykker en reaksjon og ikke har en selvstendig betydning',
+          'Ord med færre enn 3 bokstaver. æ, ø, å og aksentbokstaver teller som én bokstav hver',
+          'Ord med ukjent betydning: Hvis betydningen ikke kan fastslås, velg Type 1. Uavklarte tilfeller sendes til vurdering, ikke automatisk godkjenning'
+        ], kisacasi: 'Strukturelt uegnet, skadelig eller støtende innhold, et navn eller en forkortelse, eller ukjent betydning.' },
+      { title: 'Type 2 — Gyldig, men ikke egnet som målord', bullets: [
+          'Sjeldne, foreldede, litterære eller yrkesspesifikke ord',
+          'Fagord som krever spesialistkunnskap innen for eksempel medisin, jus, kjemi, data eller grammatikk',
+          'Ord som er for formelle, litterære eller daterte til å fungere naturlig i et bredt hverdagsspill',
+          'Ord med en grov eller seksuell sidebetydning som er allment kjent, selv når hovedbetydningen er uskyldig (f.eks. mus, pung)',
+          'Regelmessige fortidsformer og andre regelmessig bøyde verbformer når de brukes som verb (f.eks. kastet, spilte, spiser, spiller)',
+          'Flertallsformer og bestemte substantivformer når de brukes som grammatiske bøyninger (f.eks. bøker, hunder, huset, hundene)',
+          'Genitivformer, sammentrekninger og bøyde former av funksjonsord, også når de er vanlige (f.eks. var, hadde). En selvstendig betydning vurderes separat',
+          'Direkte, ikke-grove fornærmelser og betegnelser knyttet til kriminalitet (f.eks. dum, idiot, tyv). Grove skjellsord og alvorlig vold er Type 1',
+          'Stedsnavn når stedsnavnet er den dominerende betydningen',
+          'Sensitive emner: religiøse begreper, identitetsbetegnelser og mindre alvorlige sykdommer eller helseplager',
+          'Sjeldne skrivemåter, tydelig dialektpregede former og snever slang som ikke fungerer som brede hverdagsord'
+        ], kisacasi: 'Ekte og meningsfylt, men for smalt, i en uegnet grammatisk form eller med innhold som gjør det uegnet som målord. Kan brukes som ekstraord.' },
       { title: 'Type 3 — Spillbart ord', bullets: [
-          'Ord som en vanlig voksen bokmålsleser kjenner igjen uten kontekst',
-          'Brukes aktivt i flere hverdagssituasjoner; å stå i ordboka er ikke nok',
-          'Konkrete ting (f.eks. hus, bok, katt), vanlige verb i infinitiv (f.eks. spise, forstå), vanlige adjektiv (f.eks. stor, naken, umulig) og kjente begreper (f.eks. frihet)',
-          'Etablerte sammensetninger og etablerte lånord (f.eks. sykehus, fotball, epletre, telefon, jobb, film)',
-          'Den skrivemåten folk faktisk bruker (f.eks. melk, bjørk, bro, kafe)',
-          'Hverdagslige religiøse ord (f.eks. kirke, bibel, bønn), tobakk (f.eks. snus, sigarett) og kniv',
-          'Dyr, også når ordet brukes som skjellsord (f.eks. svin, ape, rotte)',
-          'Vanlige interjeksjoner (f.eks. hei, takk, herregud, jøss, søren, pokker)',
-          'Betydningen folk tenker på først avgjør (f.eks. lik «lik, samme» og bok «bok» gjør ordet til Type 3)'
-        ], kisacasi: 'Alle kjenner det, alle forstår det, ingen blir overrasket i spillet.' },
+          'Gjenkjennes uten spesialistkunnskap eller forklarende kontekst og brukes i flere hverdagssituasjoner',
+          'At ordet står i en ordbok eller læres på skolen, er ikke nok i seg selv',
+          'Vanlige ting, matvarer og materialer (f.eks. bord, brød, telefon, hammer)',
+          'Vanlige verb i infinitiv (f.eks. spise, løpe, lage)',
+          'Vanlige uregelmessige fortidsformer av innholdsverb kan være Type 3 (f.eks. gikk, tok). Unntaket gjelder ikke funksjonsord som var og hadde',
+          'Vanlige aktivitetsord og selvstendig etablerte partisipp eller adjektiv kan være Type 3 (f.eks. løping, spennende). En endelse alene gir ikke rett til Type 3',
+          'Vanlige adjektiv, også vanlige samsvarsbøyde former (f.eks. stor, stort, store, glad). Vanlige sammenligningsformer som større og størst kan også være Type 3',
+          'Bredt kjente begreper og etablerte sammensetninger (f.eks. frihet, metode, sykehus, fotball)',
+          'Alkoholholdige drikker når ordene er bredt kjent (f.eks. vin, vodka, whisky). Andre regler, som minste ordlengde, gjelder fortsatt',
+          'Formelle ord kan være Type 3 når de er bredt forstått uten fagutdanning; formalitet alene er ikke grunn til Type 2',
+          'Den dominerende betydningen avgjør. Et selvstendig ord blir ikke automatisk Type 2 bare fordi samme skrivemåte også er en bøyning av et annet ord',
+          'Ingen Type 1- eller Type 2-regel må gjelde for den valgte betydningen'
+        ], kisacasi: 'Bredt kjent, lett å forstå og naturlig å møte i spillet.' },
       { title: 'Type 4 — Kjerneord', bullets: [
-          'Ord som alle kjenner og bruker, uansett alder, utdanning eller hvor i landet de bor',
-          'Uunnværlige substantiv, adjektiv og verb i daglig tale',
-          'Verb i infinitiv er med når de er grunnleggende og lette å forstå (f.eks. spise, drikke, løpe, sove)',
-          'Ingen forklaring eller kontekst trengs; alle tenker straks på det samme',
-          'Det mest behagelige og morsomme laget i spillet',
-          'Eksempler: hus, vann, sol, stor, liten, løpe, spise, mor, far, hund, katt, glad'
-        ], kisacasi: 'Kjent for alle, en del av hverdagen, ubestridt vanlige norske ord.' }
+          'Den mest grunnleggende delen av ordene som ellers kvalifiserer til Type 3',
+          'Ord som er kjent og brukt på tvers av alder, utdanning og landsdel',
+          'Grunnleggende substantiv, adjektiv og verb som er sentrale i daglig samtale',
+          'Ingen forklaring eller spesialistkontekst trengs; den vanlige betydningen er umiddelbart tydelig',
+          'Det mest tilgjengelige og naturlige ordlaget i spillet',
+          'Eksempler: hus, vann, sol, stor, liten, løpe, spise, mor, far, hund, katt, glad',
+          'Type 4 overstyrer aldri en Type 1- eller Type 2-regel. Velg Type 4 fremfor Type 3 bare når kjerneordskriteriene tydelig er oppfylt'
+        ], kisacasi: 'Grunnleggende hverdagsord som er umiddelbart kjente og forståelige for et svært bredt publikum.' }
     ]
   },
   SE: {
     label: 'Typbeskrivningar',
     types: [
-      { title: 'Typ 1 — Kan inte användas i spelet', bullets: [
-          'Svordomar och skällsord, även när ordet har en oskyldig betydelse men svordomen är det man tänker på först (t.ex. fan, jävla, jävlar, jävel, helvete, skit)',
-          'Nedsättande ord om grupper av människor (t.ex. neger, flata)',
-          'Sexuellt innehåll: sexuella handlingar, porr, explicita sexuella ord och sexuellt våld (t.ex. sex, porr, våldtäkt)',
-          'Dödande, mord, självmord och tortyr (t.ex. döda, mord, självmord, tortyr). Obs: lik i betydelsen «lik, liknande» är Typ 3',
-          'Narkotika och droger (t.ex. narkotika, hasch, kokain, heroin). Alkohol är Typ 2; tobak och snus bedöms normalt',
-          'Grova och äckliga ord om avföring, kräkningar, urin och snor (t.ex. bajs, piss, spy, spya, snor, lus)',
-          'Heliga namn (t.ex. gud). Kyrka, bibel och bön bedöms normalt',
-          'Alla identitetsord: nationalitet, ursprung, region, språk, religion, sexuell läggning och känsliga ideologier, även svenska, finska och samiska (t.ex. svensk, svenska, finne, finsk, same, samisk, muslim, bög, zigenare, nazist). Ord om migrationsstatus (invandrare, flykting, turist) är inte identitetsord',
-          'Egennamn där namnet är det man tänker på först: personnamn, ortnamn, varumärken',
-          'Förkortningar som uttalas bokstav för bokstav, hur kända de än är (t.ex. tv, pc, sms)',
-          'Lånord som inte är etablerade i svenskan, och sällsynta icke-standardstavningar',
-          'Ord med färre än 3 bokstäver (å, ä, ö, é och ü räknas som en bokstav)',
-          'Ord med okänd betydelse, och ord med två lika vanliga betydelser av olika typ'
-        ], kisacasi: 'Stötande eller känsligt innehåll, ett egennamn eller en förkortning, för kort, eller osäker betydelse.' },
-      { title: 'Typ 2 — Giltigt, men bara som extraord', bullets: [
-          'Sällsynta, ålderdomliga, litterära eller specialiserade ord, och ord som sällan används i vardagen',
-          'Fackord: medicin, juridik, kemi, data, grammatik osv.',
-          'Dialektord, slang och vardagliga ord (t.ex. snubbe, polare, käka), och rena ljudord (t.ex. mjau, pang, plask)',
-          'Talspråkliga stavningar (t.ex. sej, nåt). Den officiella stavningen bedöms normalt',
-          'Ovanliga oregelbundna böjningsformer. Vanliga former (t.ex. bäst, alla, satt, bröt) kan vara Typ 3',
-          'Den minst använda av två officiella stavningar, och accentform när accenten inte ändrar betydelsen (t.ex. fanér bredvid faner)',
-          'Fria sammansättningar som bara är summan av delarna, och ovanliga avledningar. Etablerade sammansättningar (fotboll, sjukhus) kan vara Typ 3',
-          'Oskyldiga ord med en vulgär bibetydelse som alla känner till (t.ex. mus, pung, lapp)',
-          'Religiösa ord: övernaturliga väsen och liturgiska ord (t.ex. ängel, djävul, amen)',
-          'Alkohol, död, begravning, grav, krig, vapen och blod (t.ex. vin, grav, kista, krig, pistol). Kniv är Typ 3',
-          'Sjukdom, brott och milda förolämpningar',
-          'Milda och barnsliga kroppsord (t.ex. kiss, kissa, prutt, fis, snopp) och milda svordomar (t.ex. jäkla, jäkel, tusan, attans, fasiken)'
-        ], kisacasi: 'Ordet är äkta och meningsfullt, men för sällsynt, för smalt, en annan stavning, eller lite känsligt. Det kan godtas som extraord, men aldrig som målord.' },
+      { title: 'Typ 1 — Uteslutet', bullets: [
+          'Svordomar, grova skällsord, nedsättande ord om grupper, hatiska yttranden och explicit sexuellt innehåll',
+          'Grovt våld, mord, självmord, död, lik, tortyr och traumatiskt eller starkt störande innehåll',
+          'Grova eller starkt frånstötande ord om avföring, kräkningar, urin, förruttnelse och liknande',
+          'Olagliga rusmedel och narkotika (t.ex. hasch, kokain, heroin). Alkohol är inte automatiskt Typ 1',
+          'Varumärken, företagsnamn och förkortningar som fortfarande fungerar som förkortningar (t.ex. IKEA, NASA, sms)',
+          'Personnamn när namnet är den dominerande betydelsen',
+          'Fristående prefix och suffix, ordfragment och avkortade former som inte fungerar som självständiga ord',
+          'Meningslösa eller ogiltiga avledningar; rena utrop som bara uttrycker en reaktion och inte har en självständig betydelse',
+          'Ord med färre än 3 bokstäver. å, ä, ö och accentbokstäver räknas som en bokstav var',
+          'Ord med okänd betydelse: Om betydelsen inte kan fastställas, välj Typ 1. Oklara fall skickas till bedömning, inte automatiskt godkännande'
+        ], kisacasi: 'Strukturellt olämpligt, skadligt eller stötande innehåll, ett namn eller en förkortning, eller okänd betydelse.' },
+      { title: 'Typ 2 — Giltigt, men inte lämpligt som målord', bullets: [
+          'Sällsynta, föråldrade, litterära eller yrkesspecifika ord',
+          'Fackord som kräver specialistkunskap inom till exempel medicin, juridik, kemi, data eller grammatik',
+          'Ord som är för formella, litterära eller daterade för att fungera naturligt i ett brett vardagsspel',
+          'Ord med en grov eller sexuell bibetydelse som är allmänt känd, även när huvudbetydelsen är oskyldig (t.ex. mus, pung)',
+          'Regelbundna preteritumformer och andra regelbundet böjda verbformer när de används som verb (t.ex. kastade, spelade, äter, spelar)',
+          'Pluralformer och bestämda substantivformer när de används som grammatiska böjningar (t.ex. böcker, hundar, huset, hundarna)',
+          'Genitivformer, sammandragningar och böjda former av funktionsord, även när de är vanliga (t.ex. var, hade). En självständig betydelse bedöms separat',
+          'Direkta, icke-grova förolämpningar och beteckningar kopplade till kriminalitet (t.ex. dum, idiot, tjuv). Grova skällsord och allvarligt våld är Typ 1',
+          'Ortnamn när ortnamnet är den dominerande betydelsen',
+          'Känsliga ämnen: religiösa begrepp, identitetsbeteckningar och mindre allvarliga sjukdomar eller hälsobesvär',
+          'Sällsynta stavningar, tydligt dialektpräglade former och snäv slang som inte fungerar som breda vardagsord'
+        ], kisacasi: 'Äkta och meningsfullt, men för smalt, i en olämplig grammatisk form eller med innehåll som gör det olämpligt som målord. Kan användas som extraord.' },
       { title: 'Typ 3 — Spelbart ord', bullets: [
-          'Ord som en vanlig vuxen svensktalande i Sverige eller Finland känner igen utan sammanhang. Finlandssvenska ord bedöms normalt',
-          'Används aktivt i flera vardagssituationer; att stå i ordboken räcker inte',
-          'Konkreta saker (t.ex. bok, katt, telefon), vanliga verb (t.ex. förstå), vanliga adjektiv och kända begrepp (t.ex. frihet, kanske, alltid)',
-          'Vanliga oregelbundna former (t.ex. bäst, alla, satt, bröt)',
-          'Etablerade sammansättningar och etablerade lånord (t.ex. fotboll, sjukhus)',
-          'Vardagliga religiösa ord (t.ex. kyrka, bibel, bön), snus och kniv',
-          'Pronomenet hen, och kulturord (t.ex. fika, lagom)',
-          'Djur, även när ordet används som skällsord (t.ex. svin, apa)',
-          'Betydelsen man tänker på först avgör (t.ex. lik «lik, liknande» och idé «tanke» gör ordet till Typ 3)'
-        ], kisacasi: 'Alla känner till det, alla förstår det, ingen blir överraskad i spelet.' },
+          'Känns igen utan specialistkunskap eller förklarande sammanhang och används i flera vardagssituationer',
+          'Att ordet står i en ordbok eller lärs ut i skolan räcker inte i sig',
+          'Vanliga saker, livsmedel och material (t.ex. bord, bröd, telefon, hammare)',
+          'Vanliga verb i infinitiv (t.ex. äta, springa, laga)',
+          'Vanliga oregelbundna preteritumformer av innehållsverb kan vara Typ 3 (t.ex. gick, tog). Undantaget gäller inte funktionsord som var och hade',
+          'Vanliga aktivitetsord och självständigt etablerade particip eller adjektiv kan vara Typ 3 (t.ex. löpning, spännande). En ändelse ensam ger inte rätt till Typ 3',
+          'Vanliga adjektiv, även vanliga kongruensböjda former (t.ex. stor, stort, stora, glad). Vanliga jämförelseformer som större och störst kan också vara Typ 3',
+          'Brett kända begrepp och etablerade sammansättningar (t.ex. frihet, metod, sjukhus, fotboll)',
+          'Alkoholhaltiga drycker när orden är brett kända (t.ex. vin, vodka, whisky). Andra regler, som minsta ordlängd, gäller fortfarande',
+          'Formella ord kan vara Typ 3 när de är brett förstådda utan fackutbildning; formalitet ensam är inte skäl till Typ 2',
+          'Den dominerande betydelsen avgör. Ett självständigt ord blir inte automatiskt Typ 2 bara för att samma stavning också är en böjning av ett annat ord',
+          'Ingen Typ 1- eller Typ 2-regel får gälla för den valda betydelsen'
+        ], kisacasi: 'Brett känt, lätt att förstå och naturligt att möta i spelet.' },
       { title: 'Typ 4 — Kärnord', bullets: [
-          'Ord som alla känner till och använder, oavsett ålder, utbildning eller var de bor',
-          'Oumbärliga substantiv, adjektiv och verb i vardagligt tal',
-          'Verb i grundform ingår när de är grundläggande och lätta att förstå (t.ex. äta, dricka, springa, sova)',
-          'Ingen förklaring eller sammanhang behövs; alla tänker genast på samma sak',
-          'Det mest bekväma och roliga lagret i spelet',
-          'Exempel: hus, vatten, sol, stor, liten, springa, äta, mamma, pappa, hund, katt, glad'
-        ], kisacasi: 'Känt av alla, en del av vardagen, självklart vanliga svenska ord.' }
+          'Den mest grundläggande delen av orden som annars kvalificerar till Typ 3',
+          'Ord som är kända och används oavsett ålder, utbildning och landsdel',
+          'Grundläggande substantiv, adjektiv och verb som är centrala i dagligt samtal',
+          'Ingen förklaring eller specialistkontext behövs; den vanliga betydelsen är omedelbart tydlig',
+          'Det mest tillgängliga och naturliga ordlagret i spelet',
+          'Exempel: hus, vatten, sol, stor, liten, springa, äta, mor, far, hund, katt, glad',
+          'Typ 4 åsidosätter aldrig en Typ 1- eller Typ 2-regel. Välj Typ 4 framför Typ 3 bara när kärnordskriterierna tydligt är uppfyllda'
+        ], kisacasi: 'Grundläggande vardagsord som är omedelbart kända och begripliga för en mycket bred publik.' }
     ]
   }
 };
